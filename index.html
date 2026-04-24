@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Super Mario & Galaxy Easter Eggs</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0a0a1a;color:#fff;padding:20px}
+h1{text-align:center;color:#e94560;margin-bottom:20px}
+.tabs{display:flex;justify-content:center;gap:10px;margin-bottom:20px}
+.tab-btn{padding:10px 20px;border:none;border-radius:20px;cursor:pointer;font-weight:bold}
+.tab-btn.mario{background:#e60012;color:#fff}
+.tab-btn.galaxy{background:#7b2cbf;color:#fff}
+.tab-btn.all{background:#00b4d8;color:#fff}
+.search-box{text-align:center;margin-bottom:20px}
+.search-box input{padding:10px 20px;border-radius:20px;border:none;width:60%;max-width:400px}
+.egg-card{background:rgba(255,255,255,.1);border-radius:15px;padding:15px;margin-bottom:10px;cursor:pointer}
+.egg-card:hover{background:rgba(255,255,255,.2)}
+.egg-title{font-size:1.2rem;color:#e94560;margin-bottom:5px}
+.egg-desc{color:#ccc;font-size:.9rem}
+.egg-detail{display:none;margin-top:10px;padding:10px;background:rgba(0,0,0,.3);border-radius:10px}
+.egg-detail.show{display:block}
+.stats{text-align:center;margin-bottom:20px;font-size:1.2rem}
+</style>
+</head>
+<body>
+<h1>🍄 Super Mario & Galaxy Easter Eggs 🚀</h1>
+<div class="stats" id="stats">Toplam: 100 | Mario: 50 | Galaxy: 50</div>
+<div class="tabs">
+<button class="tab-btn all" onclick="filter('all')">Tümü</button>
+<button class="tab-btn mario" onclick="filter('mario')">Super Mario</button>
+<button class="tab-btn galaxy" onclick="filter('galaxy')">Galaxy</button>
+</div>
+<div class="search-box"><input type="text" id="search" placeholder="Ara..." onkeyup="search()"></div>
+<div id="cards"></div>
+
+<script>
+const eggs=[
+{id:1,title:"Klasik Mario Teması",movie:"mario",desc:"Filmde orijinal SMB teması çalıyor",detail:"Koji Kondo'nun 1985 teması modernize edilmiştir"},
+{id:2,title:"Donkey Kong Ailesi",movie:"mario",desc:"Cranky Kong=orijinal DK",detail:"1981'deki ilk DK oyunundaki goril aslında Cranky'di"},
+{id:3,title:"Rainbow Road",movie:"mario",desc:"Mario Kart'ın efsanevi pisti",detail:"Final yarış sahnesi gökkuşağı köprüsüne atıftır"},
+{id:4,title:"Super Star",movie:"mario",desc:"Yıldız gücü dokunulmazlık verir",detail:"Oyunlardaki Invincibility Star'ın film uyarlaması"},
+{id:5,title:"Piranha Plant",movie:"mario",desc:"Dev etobur bitkiler",detail:"1985'ten beri Mario'nun klasik düşmanı"},
+{id:6,title:"Bullet Bill",movie:"mario",desc:"Ulaşım aracı olarak kullanılır",detail:"SMB3'ten beri görülen uçan mermi düşmanı"},
+{id:7,title:"1-Up Mantarı",movie:"mario",desc:"Yeşil mantar=ekstra can",detail:"Oyunlardaki klasik ekstra can sistemi"},
+{id:8,title:"Koopa Troopalar",movie:"mario",desc:"Bowser'ın ordusu",detail:"1985'ten beri en temel düşmanlar"},
+{id:9,title:"Toadsworth",movie:"mario",desc:"Yaşlı Toad danışmanı",detail:"Super Mario Sunshine'dan gelen karakter"},
+{id:10,title:"Kong Yarışları",movie:"mario",desc:"DK ile arena savaşı",detail:"Mario Kart ve Smash Bros. rekabeti"},
+{id:11,title:"Luigi'nin Korkaklığı",movie:"mario",desc:"Luigi's Mansion karakteri",detail:"Karanlıktan korkan ama kahraman Luigi"},
+{id:12,title:"Peach Savaşçı",movie:"mario",desc:"Bağımsız prenses tasviri",detail:"Super Princess Peach oyunundan ilham"},
+{id:13,title:"Bowser Piyano",movie:"mario",desc:"'Peaches' şarkısı",detail:"SM64'taki Bowser temasına gönderme"},
+{id:14,title:"Yoshi Yumurtası",movie:"mario",desc:"Film sonu sürprizi",detail:"Devam filmi için haberci"},
+{id:15,title:"Brooklyn Kokeni",movie:"mario",desc:"İtalyan tesisatçılar",detail:"1993 filmi ve oyunlardaki orijin"},
+{id:16,title:"Kamek'in Sihri",movie:"mario",desc:"Mor pelerinli büyücü",detail:"Yoshi's Island'dan gelen düşman"},
+{id:17,title:"Goomba'lar",movie:"mario",desc:"En temel düşman",detail:"SMB'taki ilk düşman"},
+{id:18,title:"Fire Flower",movie:"mario",desc:"Ateş topu gücü",detail:"En ikonik güçlendirici"},
+{id:19,title:"? Bloklar",movie:"mario",desc:"Soru işaretli kutular",detail:"Item veren klasik bloklar"},
+{id:20,title:"Warp Pipe'lar",movie:"mario",desc:"Yeşil borular",detail:"Ulaşım aracı olarak kullanılır"},
+{id:21,title:"Lumalee",movie:"mario",desc:"Galaxy'den Luma",detail:"Yıldız benzeri karakter"},
+{id:22,title:"Zıplama Sesi",movie:"mario",desc:"'Yahoo!' sesi",detail:"Charles Martinet'in ikonik seslendirmesi"},
+{id:23,title:"Toad House",movie:"mario",desc:"Mantar evler",detail:"SMB3'ten bonus evler"},
+{id:24,title:"Boo Hayaletleri",movie:"mario",desc:"Beyaz hayaletler",detail:"Luigi's Mansion ve Mario düşmanı"},
+{id:25,title:"Thwomp",movie:"mario",desc:"Kaya yüz düşmanı",detail:"Tavandan düşen kaya"},
+{id:26,title:"Chain Chomp",movie:"mario",desc:"Zincirli köpek",detail:"SMB3'ten metal düşman"},
+{id:27,title:"Bob-omb",movie:"mario",desc:"Patlayan bomba",detail:"SMB2'den ayaklı bomba"},
+{id:28,title:"SMB3 Kostümleri",movie:"mario",desc:"Tanooki, Frog Suit",detail:"Çeşitli güçlendirme kostümleri"},
+{id:29,title:"Prenses Daisy",movie:"mario",desc:"Sarı elbiseli prenses",detail:"Super Mario Land'den karakter"},
+{id:30,title:"Item Kutuları",movie:"mario",desc:"? Box'lar",detail:"Mario Kart'tan rastgele item"},
+{id:31,title:"Shy Guy",movie:"mario",desc:"Maskeli düşmanlar",detail:"SMB2'den pelerinli düşman"},
+{id:32,title:"Cheep Cheep",movie:"mario",desc:"Su altı balıkları",detail:"Klasik su düşmanı"},
+{id:33,title:"Hammer Bros",movie:"mario",desc:"Çekiç atan Koopalar",detail:"Özel Koopa askerleri"},
+{id:34,title:"Spiny/Buzzy",movie:"mario",desc:"Dikenli/zırhlı kaplumbağalar",detail:"Farklı Koopa çeşitleri"},
+{id:35,title:"SM64 Duvar Yazıları",movie:"mario",desc:"Gizli mesajlar",detail:"Peach'in kalesindeki ipuçları"},
+{id:36,title:"Bıyık Tasarımı",movie:"mario",desc:"İkonik siyah bıyık",detail:"1981'den beri karakter sembolü"},
+{id:37,title:"Koopa Kalesi",movie:"mario",desc:"Lavlı son kale",detail:"Oyunlardaki son bölüm estetiği"},
+{id:38,title:"Flagpole",movie:"mario",desc:"Bayrak direği",detail:"Seviye sonu mekaniği"},
+{id:39,title:"Coin Sesleri",movie:"mario",desc:"'Ding' ses efekti",detail:"En tanınabilir oyun sesi"},
+{id:40,title:"SMB2 Elementleri",movie:"mario",desc:"Sebze ve havuçlar",detail:"Doki Doki Panic kökenli oyun"},
+{id:41,title:"Kırmızı Şapka",movie:"mario",desc:"'M' harfi logosu",detail:"1985'ten beri karakter sembolü"},
+{id:42,title:"Sunshine Göndermesi",movie:"mario",desc:"Tropik ada teması",detail:"2002 oyunundan ilham"},
+{id:43,title:"Rosalina",movie:"mario",desc:"Galaxy prensesi",detail:"Gelecek filmler için hazırlık"},
+{id:44,title:"Wario/Waluigi",movie:"mario",desc:"Kötü ikizler",detail:"Mario ve Luigi'nin zıtları"},
+{id:45,title:"Odyssey Göndermeleri",movie:"mario",desc:"Cappy ve şapka gücü",detail:"2017 oyunundan elementler"},
+{id:46,title:"Mario Party",movie:"mario",desc:"Mini oyunlar",detail:"Parti oyunu temaları"},
+{id:47,title:"Super Mario Kart",movie:"mario",desc:"SNES klasikleri",detail:"1992'den ilk yarış oyunu"},
+{id:48,title:"Pizza Severliği",movie:"mario",desc:"İtalyan stereotipi",detail:"Popüler kültür göndermesi"},
+{id:49,title:"Super Mario RPG",movie:"mario",desc:"Square Enix işbirliği",detail:"1996 RPG oyunu"},
+{id:50,title:"Paper Mario",movie:"mario",desc:"Kağıt estetiği",detail:"RPG serisi göndermeleri"},
+
+{id:51,title:"Star-Lord Walkman",movie:"galaxy",desc:"1980'ler müzik çalar",detail:"Annesinden kalan en değerli eşya"},
+{id:52,title:"Howard the Duck",movie:"galaxy",desc:"1986 filmi cameosu",detail:"Collector'ın koleksiyonunda"},
+{id:53,title:"Cosmo the Spacedog",movie:"galaxy",desc:"Sovyet uzay köpeği",detail:"Telepatik güçler"},
+{id:54,title:"Power Stone",movie:"galaxy",desc:"Mor Sonsuzluk Taşı",detail:"Thanos planının başlangıcı"},
+{id:55,title:"Thanos Cameo",movie:"galaxy",desc:"Josh Brolin performansı",detail:"MCU'daki ilk gerçek görünüm"},
+{id:56,title:"The Other",movie:"galaxy",desc:"Thanos'un elçisi",detail:"The Avengers'dan tanıdık karakter"},
+{id:57,title:"Nebula vs Gamora",movie:"galaxy",desc:"Kız kardeş rekabeti",detail:"Thanos tarafından yetiştirilmiş"},
+{id:58,title:"Yondu'nun Okları",movie:"galaxy",desc:"Islıkla kontrol",detail:"Çizgi romanlardan modernize silah"},
+{id:59,title:"Stan Lee Cameo",movie:"galaxy",desc:"Xandar'da flört",detail:"The Watcher teorisi"},
+{id:60,title:"Nova Corps",movie:"galaxy",desc:"Galaktik polis",detail:"Glenn Close ve John C. Reilly"},
+{id:61,title:"Kree İmparatorluğu",movie:"galaxy",desc:"Mavi tenli uzaylılar",detail:"Captain Marvel bağlantısı"},
+{id:62,title:"Knowhere",movie:"galaxy",desc:"Celestial kafatası",detail:"Eski bir tanrının içinde istasyon"},
+{id:63,title:"Celestial'lar",movie:"galaxy",desc:"Evrenin en eski varlıkları",detail:"Ego'nun ırkı"},
+{id:64,title:"The Collector",movie:"galaxy",desc:"Taneleer Tivan",detail:"Elders of the Universe üyesi"},
+{id:65,title:"Dancing Groot",movie:"galaxy",desc:"Viral dans sahnesi",detail:"Jackson 5 eşliğinde"},
+{id:66,title:"Rocket'ın Geçmişi",movie:"galaxy",desc:"Hayvan deneyi",detail:"Halfworld gezegeninden"},
+{id:67,title:"Drax'ın Ailesi",movie:"galaxy",desc:"Ronan tarafından öldürülen",detail:"İntikam motivasyonu"},
+{id:68,title:"Gamora'nın Unvanı",movie:"galaxy",desc:"En tehlikeli kadın",detail:"Çizgi roman sadakati"},
+{id:69,title:"Star-Lord Babası",movie:"galaxy",desc:"Uzaylı genler",detail:"Ego'nun ortaya çıkışı"},
+{id:70,title:"Awesome Mix Vol.1",movie:"galaxy",desc:"1970-80'ler şarkıları",detail:"12 klasik pop/rock parçası"},
+{id:71,title:"Milano Gemisi",movie:"galaxy",desc:"Alyssa Milano'ya adanmış",detail:"1980'ler spor arabası tasarımı"},
+{id:72,title:"Troll Bebekleri",movie:"galaxy",desc:"1980'ler oyuncağı",detail:"Gemideki koleksiyon"},
+{id:73,title:"Alf Posterleri",movie:"galaxy",desc:"1986-1990 sitcom",detail:"Uzaylı komedi dizisi"},
+{id:74,title:"Footloose",movie:"galaxy",desc:"Kevin Costner dans filmi",detail:"'Evrenin en büyük kahramanlığı'"},
+{id:75,title:"Knight Rider",movie:"galaxy",desc:"David Hasselhoff",detail:"K.I.T.T. konuşan araba"},
+{id:76,title:"Lego",movie:"galaxy",desc:"1980'ler Lego setleri",detail:"Gerçek lisans anlaşması"},
+{id:77,title:"Pac-Man",movie:"galaxy",desc:"İkonik video oyunu",detail:"1980'ler oyun kültürü"},
+{id:78,title:"Star Wars",movie:"galaxy",desc:"Uzay operası gönderme",detail:"Görsel ve hikaye elementleri"},
+{id:79,title:"Indiana Jones",movie:"galaxy",desc:"Maceracı hırsız",detail:"Morag tapınağı sahnesi"},
+{id:80,title:"Avengers Bağlantısı",movie:"galaxy",desc:"Thanos ve Infinity Stones",detail:"MCU genel hikayesi"},
+{id:81,title:"Duran Duran",movie:"galaxy",desc:"New wave grubu",detail:"1980'ler müzik sevgisi"},
+{id:82,title:"Pulp Fiction",movie:"galaxy",desc:"Tarantino ritmi",detail:"Diyalog yapıları"},
+{id:83,title:"The Right Stuff",movie:"galaxy",desc:"NASA astronotları",detail:"Uzay meraklı çocukluk"},
+{id:84,title:"Smurfs",movie:"galaxy",desc:"Mavi uzaylı benzetmesi",detail:"Popüler kültür göndermesi"},
+{id:85,title:"TMNT",movie:"galaxy",desc:"Kaplumbağa benzetmesi",detail:"Rocket'a ironik atıf"},
+{id:86,title:"The Last Starfighter",movie:"galaxy",desc:"1984 video oyunu filmi",detail:"'Normal insan kahraman' teması"},
+{id:87,title:"Back to the Future",movie:"galaxy",desc:"1985 zaman yolculuğu",detail:"DeLorean ve Walkman sembolleri"},
+{id:88,title:"The Thing",movie:"galaxy",desc:"1982 korku filmi",detail:"Uzaylı taklit elementleri"},
+{id:89,title:"Blade Runner",movie:"galaxy",desc:"1982 cyberpunk",detail:"Knowhere neon atmosferi"},
+{id:90,title:"Alien",movie:"galaxy",desc:"1979 uzay korkusu",detail:"Karanlık koridor sahneleri"},
+{id:91,title:"The Fifth Element",movie:"galaxy",desc:"1997 Luc Besson",detail:"Renkli uzay operası tonu"},
+{id:92,title:"Firefly/Serenity",movie:"galaxy",desc:"Joss Whedon",detail:"Anti-kahraman ekibi"},
+{id:93,title:"Farscape",movie:"galaxy",desc:"1999-2003 dizi",detail:"Kaçırılmış insan teması"},
+{id:94,title:"Red Dwarf",movie:"galaxy",desc:"İngiliz komedisi",detail:"Mizahi uzay ekibi"},
+{id:95,title:"Hitchhiker's Guide",movie:"galaxy",desc:"Douglas Adams",detail:"Absürd mizah"},
+{id:96,title:"Galaxy Quest",movie:"galaxy",desc:"1999 parodi filmi",detail:"Pop kültür göndermeleri"},
+{id:97,title:"The Iron Giant",movie:"galaxy",desc:"1999 animasyon",detail:"Masum dev robot"},
+{id:98,title:"Lilo & Stitch",movie:"galaxy",desc:"'Ohana=aile'",detail:"Uyumsuz karakter kabulü"},
+{id:99,title:"The Goonies",movie:"galaxy",desc:"1985 hazine filmi",detail:"Farklı karakterler bir arada"},
+{id:100,title:"The Breakfast Club",movie:"galaxy",desc:"1985 gençlik filmi",detail:"Farklı geçmişlerden aile olma"}
+];
+
+function render(filter='all',search=''){
+const c=document.getElementById('cards');
+c.innerHTML='';
+let t=0,m=0,g=0;
+eggs.forEach(e=>{
+if(filter!=='all'&&e.movie!==filter)return;
+if(search&&!e.title.toLowerCase().includes(search.toLowerCase())&&!e.desc.toLowerCase().includes(search.toLowerCase()))return;
+t++;if(e.movie==='mario')m++;else g++;
+const d=document.createElement('div');
+d.className='egg-card';
+d.innerHTML=`<div class="egg-title">${e.icon} ${e.title}</div><div class="egg-desc">${e.desc}</div><div class="egg-detail" id="d${e.id}">${e.detail}</div>`;
+d.onclick=()=>document.getElementById('d'+e.id).classList.toggle('show');
+c.appendChild(d);
+});
+document.getElementById('stats').textContent=`Toplam: ${t} | Mario: ${m} | Galaxy: ${g}`;
+}
+
+function filter(f){render(f,document.getElementById('search').value)}
+function search(){render(currentFilter||'all',document.getElementById('search').value)}
+let currentFilter='all';
+render();
+</script>
+</body>
+</html>
+
